@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高校选课管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        /* 功能区域卡片 */
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h2 {
+            color: #34495e;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+        /* CSV导入区域 */
+        .import-area textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            font-family: monospace;
+        }
+
+        .import-area textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .import-hint {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .btn-group {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-search {
+            background: #27ae60;
+            color: #fff;
+        }
+
+        .btn-search:hover {
+            background: #219a52;
+        }
+
+        /* 搜索区域 */
+        .search-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-area input {
+            width: 300px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .search-area input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        /* 提示消息 */
+        .message {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .message-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .message-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* 数据表格 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table th {
+            background: #34495e;
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        table td {
+            padding: 8px 10px;
+            text-align: center;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 13px;
+        }
+
+        table tr:hover {
+            background: #f0f4f8;
+        }
+
+        table tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        /* 分类标签 */
+        .category-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .tag-zhuanye {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .tag-gonggong {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .tag-xuanxiu {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        /* 分类展示区域 */
+        .category-section {
+            margin-top: 15px;
+        }
+
+        .category-section h3 {
+            font-size: 16px;
+            margin: 12px 0 8px;
+            color: #2c3e50;
+        }
+
+        .category-count {
+            font-size: 13px;
+            color: #7f8c8d;
+        }
+
+        /* 统计信息 */
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid #ecf0f1;
+        }
+
+        .stat-item .label {
+            color: #7f8c8d;
+            font-size: 13px;
+        }
+
+        .stat-item .value {
+            color: #2c3e50;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 高校选课管理系统</h1>
+
+        <!-- CSV数据批量导入区域 -->
+        <div class="card import-area">
+            <h2>① 数据批量导入</h2>
+            <form action="/import" method="post">
+                <textarea name="csvData" placeholder="请输入CSV格式的选课数据，每条数据一行&#10;格式：学生ID,课程ID,课程名称,课程类型&#10;示例：&#10;S000001,C000001,Java程序设计,专业课&#10;S000002,C000003,计算机网络,公共课&#10;S000003,C000006,艺术鉴赏,选修课"></textarea>
+                <div class="import-hint">
+                    💡 CSV格式示例：S000001,C000001,Java程序设计,专业课（每条数据一行，课程类型可选，不填默认自动识别）
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">📥 导入数据</button>
+                    <a href="/clear" class="btn btn-danger">🗑 清空数据</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- 检索区域 -->
+        <div class="card">
+            <h2>② 选课检索</h2>
+            <form action="/search" method="get" class="search-area">
+                <input type="text" name="keyword" th:value="${searchKeyword}" placeholder="输入关键词（学生ID/课程ID/课程名称/课程类型）">
+                <button type="submit" class="btn btn-search">🔍 检索</button>
+                <a href="/" class="btn btn-primary">↩ 返回全部</a>
+            </form>
+        </div>
+
+        <!-- 提示消息 -->
+        <div th:if="${importMessage}" class="message message-success" th:text="${importMessage}"></div>
+        <div th:if="${searchMessage}" class="message message-info" th:text="${searchMessage}"></div>
+        <div th:if="${clearMessage}" class="message message-warning" th:text="${clearMessage}"></div>
+
+        <!-- 数据展示区域 -->
+        <div class="card">
+            <h2>③ 选课数据展示</h2>
+
+            <!-- 统计信息 -->
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="label">总记录数</div>
+                    <div class="value" th:text="${records != null ? records.size() : 0}">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">专业课</div>
+                    <div class="value" th:text="${categoryMap != null and categoryMap.get('专业课') != null ? categoryMap.get('专业课').size() : 0}">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">公共课</div>
+                    <div class="value" th:text="${categoryMap != null and categoryMap.get('公共课') != null ? categoryMap.get('公共课').size() : 0}">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">选修课</div>
+                    <div class="value" th:text="${categoryMap != null and categoryMap.get('选修课') != null ? categoryMap.get('选修课').size() : 0}">0</div>
+                </div>
+            </div>
+
+            <!-- 全部数据表格 -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>学生ID</th>
+                        <th>课程ID</th>
+                        <th>课程名称</th>
+                        <th>课程类型</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="record, stat : ${records}">
+                        <td th:text="${stat.count}">1</td>
+                        <td th:text="${record.studentId}">S000001</td>
+                        <td th:text="${record.courseId}">C000001</td>
+                        <td th:text="${record.courseName}">Java程序设计</td>
+                        <td>
+                            <span th:if="${record.courseType == '专业课'}" class="category-tag tag-zhuanye" th:text="${record.courseType}">专业课</span>
+                            <span th:if="${record.courseType == '公共课'}" class="category-tag tag-gonggong" th:text="${record.courseType}">公共课</span>
+                            <span th:if="${record.courseType == '选修课'}" class="category-tag tag-xuanxiu" th:text="${record.courseType}">选修课</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${records == null or records.isEmpty()}">
+                        <td colspan="5" style="color: #999; text-align: center;">无选课记录</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- 分类展示 -->
+            <div class="category-section" th:if="${categoryMap != null}">
+                <!-- 专业课 -->
+                <div th:if="${categoryMap.get('专业课') != null and !categoryMap.get('专业课').isEmpty()}">
+                    <h3>专业课 <span class="category-count" th:text="'（' + ${categoryMap.get('专业课').size()} + '条）'">（0条）</span></h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>学生ID</th>
+                                <th>课程ID</th>
+                                <th>课程名称</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="record : ${categoryMap.get('专业课')}">
+                                <td th:text="${record.studentId}">S000001</td>
+                                <td th:text="${record.courseId}">C000001</td>
+                                <td th:text="${record.courseName}">Java程序设计</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 公共课 -->
+                <div th:if="${categoryMap.get('公共课') != null and !categoryMap.get('公共课').isEmpty()}">
+                    <h3>公共课 <span class="category-count" th:text="'（' + ${categoryMap.get('公共课').size()} + '条）'">（0条）</span></h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>学生ID</th>
+                                <th>课程ID</th>
+                                <th>课程名称</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="record : ${categoryMap.get('公共课')}">
+                                <td th:text="${record.studentId}">S000001</td>
+                                <td th:text="${record.courseId}">C000005</td>
+                                <td th:text="${record.courseName}">大学英语</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 选修课 -->
+                <div th:if="${categoryMap.get('选修课') != null and !categoryMap.get('选修课').isEmpty()}">
+                    <h3>选修课 <span class="category-count" th:text="'（' + ${categoryMap.get('选修课').size()} + '条）'">（0条）</span></h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>学生ID</th>
+                                <th>课程ID</th>
+                                <th>课程名称</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="record : ${categoryMap.get('选修课')}">
+                                <td th:text="${record.studentId}">S000001</td>
+                                <td th:text="${record.courseId}">C000006</td>
+                                <td th:text="${record.courseName}">艺术鉴赏</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
